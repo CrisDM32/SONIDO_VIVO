@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Navigate } from 'react-router-dom'
+import { consultarMisPedidos } from '../service/pedidos.js'
 import DatosCuenta from '../components/perfil/DatosCuenta.jsx'
 import FormularioPerfil from '../components/perfil/FormularioPerfil.jsx'
 import HistorialPedidos from '../components/perfil/HistorialPedidos.jsx'
@@ -10,20 +11,31 @@ import { validarPerfil } from '../utils/validacionPerfil.js'
 import { contenedorAncho, tituloPagina } from '../styles/clases.js'
 
 export default function Perfil() {
-  const { usuario, activa, cerrar } = useSesion()
+  const { usuario, token, activa, cerrar } = useSesion()
 
   if (!activa) {
     return <Navigate to="/iniciar-sesion" replace />
   }
 
-  return <PerfilUsuario usuario={usuario} onCerrarSesion={cerrar} />
+  return <PerfilUsuario key={usuario.correo} token={token} usuario={usuario} onCerrarSesion={cerrar} />
 }
 
-function PerfilUsuario({ usuario, onCerrarSesion }) {
+function PerfilUsuario({ token, usuario, onCerrarSesion }) {
   const [formulario, setFormulario] = useState(() => obtenerPerfil(usuario.correo))
   const [errores, setErrores] = useState({})
   const [guardado, setGuardado] = useState(false)
-  const [pedidos] = useState(() => obtenerPedidos(usuario.correo))
+  const [anteriores] = useState(() => obtenerPedidos(usuario.correo))
+  const [historial, setHistorial] = useState({ pedidos: [], estado: 'cargando' })
+
+  useEffect(() => {
+    let vigente = true
+    consultarMisPedidos(token).then((pedidos) => {
+      if (vigente) setHistorial({ pedidos, estado: 'listo' })
+    }).catch(() => {
+      if (vigente) setHistorial({ pedidos: [], estado: 'error' })
+    })
+    return () => { vigente = false }
+  }, [token])
 
   function handleCambio(evento) {
     const { name, value } = evento.target
@@ -65,7 +77,7 @@ function PerfilUsuario({ usuario, onCerrarSesion }) {
           onCambio={handleCambio}
           onSubmit={handleSubmit}
         />
-        <HistorialPedidos pedidos={pedidos} />
+        <HistorialPedidos pedidos={[...historial.pedidos, ...anteriores]} estado={historial.estado} />
       </div>
     </main>
   )

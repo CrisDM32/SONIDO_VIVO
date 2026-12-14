@@ -28,7 +28,7 @@ class ProductoControllerTest {
 	}
 
 	@Test
-	void listarDevuelveElCatalogoDelExcelSinExponerElStock() throws Exception {
+	void listarDevuelveElCatalogoDelExcelConElStockDisponible() throws Exception {
 		mockMvc.perform(get("/api/v1/productos"))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.length()").value(51))
@@ -39,7 +39,7 @@ class ProductoControllerTest {
 				.andExpect(jsonPath("$[0].modelo").value("F310"))
 				.andExpect(jsonPath("$[0].precio").value(129990))
 				.andExpect(jsonPath("$[0].disponible").value(true))
-				.andExpect(jsonPath("$[0].stock").doesNotExist());
+				.andExpect(jsonPath("$[0].stock").value(8));
 	}
 
 	@Test

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, test } from "vitest";
 import {
   actualizarCantidad,
+  ajustarAlStock,
   agregarAlCarrito,
   calcularTotalCarrito,
   eliminarDelCarrito,
@@ -10,8 +11,8 @@ import {
   vaciarCarrito,
 } from "../../utils/carrito";
 
-const guitarra = { id: 1, nombre: "Guitarra Acústica Yamaha", precio: 189990, icono: "🎸", categoria: "Instrumentos", disponible: true };
-const cable = { id: 7, nombre: "Cable de instrumento 3 metros", precio: 8990, icono: "🔌" };
+const guitarra = { id: 1, nombre: "Guitarra Acústica Yamaha", precio: 189990, icono: "🎸", categoria: "Instrumentos", disponible: true, stock: 3 };
+const cable = { id: 7, disponible: true, stock: 5, nombre: "Cable de instrumento 3 metros", precio: 8990, icono: "🔌" };
 
 beforeEach(() => {
   localStorage.clear();
@@ -60,7 +61,7 @@ test("actualizarCantidad cambia la cantidad solo del producto indicado", () => {
   agregarAlCarrito(guitarra);
   const carritoConDos = agregarAlCarrito(cable);
 
-  const carrito = actualizarCantidad(carritoConDos, 7, 5);
+  const carrito = actualizarCantidad(carritoConDos, 7, 5, cable.stock);
 
   expect(carrito.find((item) => item.id === 7).cantidad).toBe(5);
   expect(carrito.find((item) => item.id === 1).cantidad).toBe(1);
@@ -70,8 +71,8 @@ test("actualizarCantidad cambia la cantidad solo del producto indicado", () => {
 test("actualizarCantidad nunca deja la cantidad en menos de 1", () => {
   const carrito = agregarAlCarrito(guitarra);
 
-  expect(actualizarCantidad(carrito, 1, 0)[0].cantidad).toBe(1);
-  expect(actualizarCantidad(carrito, 1, -4)[0].cantidad).toBe(1);
+  expect(actualizarCantidad(carrito, 1, 0, guitarra.stock)[0].cantidad).toBe(1);
+  expect(actualizarCantidad(carrito, 1, -4, guitarra.stock)[0].cantidad).toBe(1);
 });
 
 test("eliminarDelCarrito quita solo el producto indicado", () => {
@@ -116,4 +117,18 @@ test("formatearPrecioCLP usa el formato $XXX.XXX", () => {
   expect(formatearPrecioCLP(1234567)).toBe("$1.234.567");
   expect(formatearPrecioCLP(8990)).toBe("$8.990");
   expect(formatearPrecioCLP(0)).toBe("$0");
+});
+
+test("se respeta el stock al agregar varias veces y al escribir una cantidad", () => {
+  const ultima = { ...guitarra, stock: 1 };
+  agregarAlCarrito(ultima);
+  const carrito = agregarAlCarrito(ultima);
+  expect(carrito[0].cantidad).toBe(1);
+  expect(actualizarCantidad(carrito, 1, 50, ultima.stock)[0].cantidad).toBe(1);
+  expect(agregarAlCarrito({ ...cable, stock: 0 })).toEqual(carrito);
+});
+
+test("se ajustan carritos antiguos si baja el stock o desaparece un producto", () => {
+  const carrito = [{ id: 1, cantidad: 20 }, { id: 7, cantidad: 2 }];
+  expect(ajustarAlStock(carrito, [guitarra])).toEqual([{ id: 1, cantidad: 3 }]);
 });

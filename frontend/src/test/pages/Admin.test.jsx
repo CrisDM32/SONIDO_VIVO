@@ -560,3 +560,19 @@ test("al editar un producto destacado el formulario lo muestra marcado", async (
 
   expect(screen.getByRole("checkbox", { name: /Producto destacado/ }).checked).toBe(true);
 });
+
+test("el administrador cancela un pedido y el panel muestra el estado confirmado", async () => {
+  const user = userEvent.setup();
+  const pedido = { referencia: "abc", numero: "SV-abc", estado: "Procesando", siguientes: ["En camino", "Cancelado"] };
+  manejadores["GET /admin/pedidos"] = () => [200, [pedido]];
+  manejadores["PATCH /admin/pedidos/abc/estado"] = (op) => {
+    expect(JSON.parse(op.body)).toEqual({ estado: "Cancelado" });
+    return [200, { ...pedido, estado: "Cancelado", siguientes: [] }];
+  };
+  abrirPanel();
+  await user.click(screen.getByRole("tab", { name: "Pedidos" }));
+  await user.selectOptions(await screen.findByLabelText("Estado de SV-abc"), "Cancelado");
+  await user.click(screen.getByRole("button", { name: "Guardar estado" }));
+  expect(await screen.findByText("Estado actual: Cancelado")).toBeTruthy();
+  expect(screen.queryByLabelText("Estado de SV-abc")).toBeNull();
+});

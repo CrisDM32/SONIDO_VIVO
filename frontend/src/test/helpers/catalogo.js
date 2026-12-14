@@ -18,6 +18,14 @@ export const productosApi = [
 export function stubCatalogo(lista = productosApi) {
   vi.stubGlobal(
     "fetch",
-    vi.fn(() => Promise.resolve({ ok: true, json: () => Promise.resolve(lista) }))
+    vi.fn(async (url, opciones) => {
+      const productos = lista.map((p) => ({ stock: p.disponible ? 8 : 0, ...p }))
+      if (url.endsWith('/pedidos') && opciones?.method === 'POST') {
+        const { items } = JSON.parse(opciones.body)
+        const ok = items.every(({ id, cantidad }) => productos.some((p) => p.id === id && p.stock >= cantidad))
+        return { ok, status: ok ? 204 : 409 }
+      }
+      return { ok: true, json: async () => productos }
+    })
   );
 }

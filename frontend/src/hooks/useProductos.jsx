@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Rutas } from '../service/endpoints.js'
+import { consultarProductos } from '../service/catalogo.js'
 import { fotoDeProducto } from '../data/fotosProductos.js'
 
 function conImagen(producto) {
@@ -13,13 +13,7 @@ export const useProductos = () => {
   useEffect(() => {
     let vigente = true
 
-    fetch(Rutas.productos)
-      .then((respuesta) => {
-        if (!respuesta.ok) {
-          throw new Error(`Error HTTP ${respuesta.status}`)
-        }
-        return respuesta.json()
-      })
+    consultarProductos()
       .then((datos) => {
         if (vigente) setResultado({ productos: datos.map(conImagen), estado: 'SUCCESS' })
       })

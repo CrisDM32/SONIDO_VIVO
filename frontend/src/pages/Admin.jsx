@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import AdminProductos from '../components/admin/AdminProductos.jsx'
+import AdminPedidos from '../components/admin/AdminPedidos.jsx'
 import AdminUsuarios from '../components/admin/AdminUsuarios.jsx'
 import { useSesion } from '../hooks/useSesion.js'
 import { contenedorAncho, tituloPagina } from '../styles/clases.js'
@@ -32,13 +33,16 @@ export default function Admin() {
           <button type="button" role="tab" aria-selected={vista === 'usuarios'} className={pestana(vista === 'usuarios')} onClick={() => setVista('usuarios')}>
             Usuarios
           </button>
+          <button type="button" role="tab" aria-selected={vista === 'pedidos'} className={pestana(vista === 'pedidos')} onClick={() => setVista('pedidos')}>
+            Pedidos
+          </button>
         </div>
       )}
 
       {vista === 'productos' || !esAdministrador ? (
         <AdminProductos onError={manejarError} />
       ) : (
-        <AdminUsuarios onError={manejarError} />
+        vista === 'pedidos' ? <AdminPedidos onError={manejarError} /> : <AdminUsuarios onError={manejarError} />
       )}
     </main>
   )

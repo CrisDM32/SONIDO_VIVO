@@ -1,7 +1,5 @@
 import { Link, useParams } from 'react-router-dom'
-import { useState } from 'react'
 import { useProductos } from '../hooks/useProductos.jsx'
-import { agregarAlCarrito } from '../utils/carrito.js'
 import GaleriaProducto from '../components/producto/GaleriaProducto.jsx'
 import { referenciaDeFoto } from '../data/fotosProductos.js'
 import InfoProducto from '../components/producto/InfoProducto.jsx'
@@ -14,7 +12,6 @@ export default function Producto() {
   const id = Number(idParam)
   const { productos, estado } = useProductos()
   const producto = productos.find((p) => p.id === id)
-  const [agregado, setAgregado] = useState(false)
 
   if (estado === 'LOADING') {
     return (
@@ -40,12 +37,6 @@ export default function Producto() {
     )
   }
 
-  const agregarProducto = () => {
-    agregarAlCarrito(producto)
-    setAgregado(true)
-    setTimeout(() => setAgregado(false), 1000)
-  }
-
   return (
     <main className={contenedorAncho}>
       <Link className="mb-4 inline-block font-semibold text-ink underline" to="/productos">← Volver a productos</Link>
@@ -62,11 +53,7 @@ export default function Producto() {
 
         <div className="flex flex-col items-start gap-3">
           <InfoProducto producto={producto} />
-          <BotonAgregarProducto
-            disponible={producto.disponible}
-            agregado={agregado}
-            onAgregar={agregarProducto}
-          />
+          <BotonAgregarProducto key={id} producto={producto} clase="mt-2" />
         </div>
       </article>
     </main>

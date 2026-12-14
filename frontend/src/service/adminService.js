@@ -1,6 +1,11 @@
 import { Rutas } from './endpoints.js'
 import { peticionAutenticada } from './http.js'
 
+export const listarPedidos = () => peticionAutenticada(Rutas.adminPedidos)
+
+export const cambiarEstadoPedido = (referencia, estado) =>
+  peticionAutenticada(`${Rutas.adminPedidos}/${referencia}/estado`, { metodo: 'PATCH', cuerpo: { estado } })
+
 export const listarProductos = () => peticionAutenticada(Rutas.adminProductos)
 
 export const crearProducto = (datos) =>

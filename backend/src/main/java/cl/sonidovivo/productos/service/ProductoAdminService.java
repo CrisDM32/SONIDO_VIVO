@@ -105,7 +105,7 @@ public class ProductoAdminService {
 	}
 
 	private Producto buscar(Long id) {
-		return productoRepository.findById(id)
+		return productoRepository.bloquearPorIds(List.of(id)).stream().findFirst()
 				.orElseThrow(() -> new RecursoNoEncontradoException("Producto no encontrado"));
 	}
 

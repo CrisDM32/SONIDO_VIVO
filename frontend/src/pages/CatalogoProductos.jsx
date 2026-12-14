@@ -1,6 +1,5 @@
 import { useRef, useState } from 'react'
 import { useProductos } from '../hooks/useProductos.jsx'
-import { agregarAlCarrito } from '../utils/carrito.js'
 import { paginar, TAMANO_INICIAL } from '../utils/paginacion.js'
 import BuscadorProductos from '../components/catalogo-productos/BuscadorProductos.jsx'
 import ListaProductos from '../components/catalogo-productos/ListaProductos.jsx'
@@ -9,7 +8,6 @@ import PanelPaginacion from '../components/catalogo-productos/PanelPaginacion.js
 
 export default function CatalogoProductos({ categoria }) {
   const [busqueda, setBusqueda] = useState('')
-  const [agregados, setAgregados] = useState({})
   const [tamano, setTamano] = useState(TAMANO_INICIAL)
   const [paginaSolicitada, setPaginaSolicitada] = useState(1)
   const inicioRef = useRef(null)
@@ -21,14 +19,6 @@ export default function CatalogoProductos({ categoria }) {
       producto.nombre.toLowerCase().includes(busqueda.trim().toLowerCase()),
   )
   const { items, total, totalPaginas, pagina, desde, hasta } = paginar(productosFiltrados, paginaSolicitada, tamano)
-
-  const agregarProducto = (producto) => {
-    agregarAlCarrito(producto)
-    setAgregados((anterior) => ({ ...anterior, [producto.id]: true }))
-    setTimeout(() => {
-      setAgregados((anterior) => ({ ...anterior, [producto.id]: false }))
-    }, 1000)
-  }
 
   const cambiarBusqueda = (texto) => {
     setBusqueda(texto)
@@ -59,8 +49,6 @@ export default function CatalogoProductos({ categoria }) {
       <ListaProductos
         productos={items}
         estado={estado}
-        agregados={agregados}
-        onAgregar={agregarProducto}
       />
       {estado === 'SUCCESS' && (
         <NavegacionPaginas pagina={pagina} totalPaginas={totalPaginas} onCambiar={cambiarPagina} />

@@ -67,10 +67,10 @@ test("el icono de usuario lleva al perfil con sesión y al inicio de sesión sin
   expect(within(screen.getByRole("banner")).getByRole("link", { name: "Cuenta" }).getAttribute("href")).toBe("/perfil");
 });
 
-test("sin pedidos muestra un mensaje con enlace al catálogo", () => {
+test("sin pedidos muestra un mensaje con enlace al catálogo", async () => {
   abrirPerfil();
 
-  expect(screen.getByText(/Aún no tienes pedidos/)).toBeTruthy();
+  expect(await screen.findByText(/Aún no tienes pedidos/)).toBeTruthy();
   expect(screen.getByRole("link", { name: "Ver catálogo" }).getAttribute("href")).toBe("/productos");
 });
 
@@ -136,7 +136,13 @@ test("la dirección guardada precarga el formulario de envío", () => {
   expect(screen.getByLabelText("Comuna").value).toBe("Maipú");
 });
 
-test("una compra con sesión iniciada queda en el historial del perfil", () => {
+test("una compra con sesión iniciada queda en el historial del perfil", async () => {
+  const recibo = { ...pedidoGuardado, fecha: "2026-12-14T15:10:00Z" };
+  fetch.mockImplementation(async (url, opciones) => {
+    expect(url.endsWith("/pedidos")).toBe(true);
+    expect(opciones.headers.Authorization).toMatch(/^Bearer /);
+    return { ok: true, status: 200, json: async () => opciones.method === "POST" ? recibo : [recibo] };
+  });
   localStorage.setItem(Variables.tokenKey, crearToken());
   localStorage.setItem(
     "sv_carrito",
@@ -151,10 +157,14 @@ test("una compra con sesión iniciada queda en el historial del perfil", () => {
   fireEvent.change(screen.getByLabelText("CCV"), { target: { value: "123" } });
   fireEvent.click(screen.getByRole("button", { name: /^Pagar/ }));
 
+  await screen.findByRole("heading", { name: "¡Gracias por tu compra!" });
   expect(window.location.pathname).toBe("/resumen");
-  const pedidos = JSON.parse(localStorage.getItem(`sv_pedidos_${correo}`));
-  expect(pedidos).toHaveLength(1);
-  expect(pedidos[0].total).toBe(100000);
+  cleanup();
+  localStorage.clear();
+  abrirPerfil();
+  const historial = within(screen.getByRole("region", { name: "Mis pedidos" }));
+  expect(await historial.findByText("SV-12345", { selector: "summary span" })).toBeTruthy();
+  expect(historial.getByText("$200.000", { selector: "summary span" })).toBeTruthy();
 });
 
 test("el menú Productos del encabezado lista las 10 categorías del catálogo", () => {

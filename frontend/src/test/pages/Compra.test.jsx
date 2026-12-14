@@ -86,10 +86,10 @@ test("compra completa: catálogo, carrito, envío, pago con tarjeta y resumen", 
   await completarTarjeta(user);
   await user.click(screen.getByRole("button", { name: "Pagar $388.970" }));
 
+  expect(await screen.findByRole("heading", { name: "¡Gracias por tu compra!" })).toBeTruthy();
   expect(window.location.pathname).toBe("/resumen");
-  expect(screen.getByRole("heading", { name: "¡Gracias por tu compra!" })).toBeTruthy();
   const detalle = within(screen.getByRole("region", { name: "Detalle del pedido" }));
-  expect(detalle.getByText(/SV-\d{5}/)).toBeTruthy();
+  expect(detalle.getByText(/SV-[a-f\d-]{36}/)).toBeTruthy();
   expect(detalle.getByText(/Guitarra Acústica Yamaha x2/)).toBeTruthy();
   expect(detalle.getByText(/Cable de instrumento 3 metros x1/)).toBeTruthy();
   expect(detalle.getByText("$388.970")).toBeTruthy();
@@ -107,7 +107,7 @@ test("tras comprar, 'Seguir comprando' lleva al catálogo y el carrito está vac
 
   await completarTarjeta(user);
   await user.click(screen.getByRole("button", { name: /Pagar/ }));
-  await user.click(screen.getByRole("link", { name: "Seguir comprando" }));
+  await user.click(await screen.findByRole("link", { name: "Seguir comprando" }));
   expect(window.location.pathname).toBe("/productos");
 
   await user.click(screen.getByRole("link", { name: "Carrito de compras" }));
@@ -194,4 +194,42 @@ test("con el carrito vacío, /pago no permite continuar y ofrece volver al catá
 
   await user.click(screen.getByRole("link", { name: "Ver catálogo" }));
   expect(window.location.pathname).toBe("/productos");
+});
+
+test("si el stock baja antes de pagar se revisa el carrito antes de crear el pedido", async () => {
+  const user = userEvent.setup();
+  localStorage.setItem("sv_carrito", JSON.stringify(itemsCarrito));
+  abrir("/pago-tarjeta");
+  await completarTarjeta(user);
+  stubCatalogo([{ id: 1, stock: 1, disponible: true }]);
+  await user.click(screen.getByRole("button", { name: /Pagar/ }));
+
+  expect(await screen.findByRole("alert")).toBeTruthy();
+  expect(localStorage.getItem("sv_ultimo_pedido")).toBeNull();
+  await user.click(screen.getByRole("link", { name: "Ver carrito" }));
+  await screen.findByRole("link", { name: "Ir a pagar" });
+  expect(carritoGuardado()).toEqual([{ ...itemsCarrito[0], cantidad: 1 }]);
+});
+test("si se pierde la respuesta conserva el carrito y reintenta con la misma referencia", async () => {
+  const user = userEvent.setup();
+  localStorage.setItem("sv_carrito", JSON.stringify(itemsCarrito));
+  abrir("/pago-tarjeta");
+  await completarTarjeta(user);
+  fetch.mockRejectedValueOnce(new TypeError("Conexión interrumpida"));
+
+  const pagar = screen.getByRole("button", { name: /Pagar/ });
+  await user.click(pagar);
+  expect(await screen.findByRole("alert")).toBeTruthy();
+  expect(carritoGuardado()).toEqual(itemsCarrito);
+  expect(localStorage.getItem("sv_ultimo_pedido")).toBeNull();
+
+  await user.click(pagar);
+  await screen.findByRole("heading", { name: "¡Gracias por tu compra!" });
+  const envios = fetch.mock.calls.filter(([url]) => url.endsWith("/pedidos"));
+  expect(envios).toHaveLength(2);
+  expect(envios[1][1].body).toBe(envios[0][1].body);
+  expect(JSON.parse(envios[1][1].body)).toEqual({
+    referencia: expect.any(String),
+    items: [{ id: 1, cantidad: 2 }, { id: 7, cantidad: 1 }],
+  });
 });

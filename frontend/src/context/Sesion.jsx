@@ -26,7 +26,7 @@ export function SesionProvider({ children }) {
   }
 
   return (
-    <SesionContext.Provider value={{ usuario, activa: Boolean(usuario), iniciar, cerrar }}>
+    <SesionContext.Provider value={{ usuario, token, activa: Boolean(usuario), iniciar, cerrar }}>
       {children}
     </SesionContext.Provider>
   )

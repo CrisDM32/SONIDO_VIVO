@@ -6,8 +6,8 @@ import {
   obtenerCarrito,
   vaciarCarrito,
 } from '../../utils/carrito.js'
+import { confirmarPedido, finalizarConfirmacion } from '../../service/pedidos.js'
 import { useSesion } from '../../hooks/useSesion.js'
-import { agregarPedido } from '../../utils/perfil.js'
 import { validarPagoTarjeta } from '../../utils/validacionPagoTarjeta.js'
 import CampoFormulario from '../pago/CampoFormulario.jsx'
 import {
@@ -36,9 +36,9 @@ const formInicial = {
   ccv: '',
 }
 
-function crearPedido(carrito, total) {
+function crearPedido(confirmacion, carrito, total) {
   return {
-    numero: `SV-${Math.floor(10000 + Math.random() * 90000)}`,
+    ...confirmacion,
     fecha: new Date().toLocaleString('es-CL'),
     items: carrito,
     total,
@@ -47,18 +47,20 @@ function crearPedido(carrito, total) {
 
 export default function PagoTarjeta() {
   const navigate = useNavigate()
-  const { usuario } = useSesion()
+  const { usuario, token } = useSesion()
   const carrito = useMemo(() => obtenerCarrito(), [])
   const total = calcularTotalCarrito(carrito)
   const [form, setForm] = useState(formInicial)
   const [errores, setErrores] = useState({})
+
+  const [verificando, setVerificando] = useState(false)
 
   function handleChange(evento) {
     const { name, value } = evento.target
     setForm((anterior) => ({ ...anterior, [name]: value }))
   }
 
-  function handleSubmit(evento) {
+  async function handleSubmit(evento) {
     evento.preventDefault()
 
     if (carrito.length === 0) {
@@ -72,10 +74,27 @@ export default function PagoTarjeta() {
       return
     }
 
-    const pedido = crearPedido(carrito, total)
+    if (verificando) return
+    let pedido
+    setVerificando(true)
+    try {
+      const confirmado = JSON.stringify(obtenerCarrito()) === JSON.stringify(carrito)
+        && await confirmarPedido(carrito, token, usuario?.correo)
+      if (!confirmado) {
+        setErrores({ stock: 'El carrito o el stock ha cambiado. Revisa las cantidades antes de pagar.' })
+        return
+      }
+      pedido = token ? confirmado : crearPedido(confirmado, carrito, total)
+    } catch {
+      setErrores({ stock: 'No se pudo confirmar el pedido. Vuelve a intentarlo.' })
+      return
+    } finally {
+      setVerificando(false)
+    }
+
     localStorage.setItem(PEDIDO_KEY, JSON.stringify(pedido))
-    if (usuario) agregarPedido(usuario.correo, pedido)
     vaciarCarrito()
+    finalizarConfirmacion()
     navigate('/resumen')
   }
 
@@ -132,10 +151,11 @@ export default function PagoTarjeta() {
               />
             </div>
 
+            {errores.stock && <p role="alert">{errores.stock} <Link to="/carrito">Ver carrito</Link></p>}
             <button
               type="submit"
               className={botonPrincipal}
-              disabled={carrito.length === 0}
+              disabled={carrito.length === 0 || verificando}
             >
               Pagar {formatearPrecioCLP(total)}
             </button>
