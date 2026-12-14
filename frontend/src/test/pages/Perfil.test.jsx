@@ -124,16 +124,42 @@ test("el botón Cerrar sesión del perfil termina la sesión y vuelve al login",
   expect(screen.queryByText(/^Hola,/)).toBeNull();
 });
 
-test("la dirección guardada precarga el formulario de envío", () => {
+test("el envío reutiliza los datos de registro y la dirección guardada", async () => {
+  fetch.mockResolvedValue({ ok: true, json: async () => ({ nombre: "José Pérez", correo, rut: "123456785", telefono: "+56 9 8765 4321" }) });
   localStorage.setItem(`sv_perfil_${correo}`, JSON.stringify({ telefono: "+56 9 1234 5678", direccion: "Calle 123", region: "Región Metropolitana", comuna: "Maipú" }));
   localStorage.setItem(Variables.tokenKey, crearToken());
   window.history.pushState({}, "", "/pago");
   render(<App />);
 
-  expect(screen.getByLabelText("Nombre completo").value).toBe("José Pérez");
-  expect(screen.getByLabelText("Correo electrónico").value).toBe(correo);
+  const user = userEvent.setup();
+  const campos = [
+    ["Nombre completo", "José Pérez", "Ana Pérez"],
+    ["RUT", "123456785", "11.111.111-1"],
+    ["Teléfono", "+56 9 8765 4321", "912345678"],
+    ["Correo electrónico", correo, "ana@correo.cl"],
+  ];
+  for (const [etiqueta, inicial, nuevo] of campos) {
+    const campo = await screen.findByLabelText(etiqueta);
+    expect(campo.value).toBe(inicial);
+    await user.clear(campo);
+    await user.type(campo, nuevo);
+    expect(campo.value).toBe(nuevo);
+  }
   expect(screen.getByLabelText("Dirección").value).toBe("Calle 123");
   expect(screen.getByLabelText("Comuna").value).toBe("Maipú");
+});
+
+test("una cuenta sin teléfono solo completa el teléfono y la dirección", async () => {
+  fetch.mockResolvedValue({ ok: true, json: async () => ({ nombre: "José Pérez", correo, rut: "123456785", telefono: null }) });
+  localStorage.setItem(Variables.tokenKey, crearToken());
+  localStorage.setItem("sv_carrito", JSON.stringify([{ id: 1, precio: 1000, cantidad: 1 }]));
+  window.history.pushState({}, "", "/pago");
+  render(<App />);
+  const user = userEvent.setup();
+  await user.type(await screen.findByRole("textbox", { name: "Teléfono" }), "912345678");
+  await user.type(screen.getByLabelText("Dirección"), "Calle 123");
+  await user.click(screen.getByRole("button", { name: "Continuar" }));
+  expect(window.location.pathname).toBe("/pago-tarjeta");
 });
 
 test("una compra con sesión iniciada queda en el historial del perfil", async () => {

@@ -1,4 +1,6 @@
 import { Link } from 'react-router-dom'
+import { lazy, Suspense } from 'react'
+import { direccionParaMapa } from '../../service/geocodificacion.js'
 import CampoFormulario from './CampoFormulario.jsx'
 import { regionesChile } from '../../data/regionesChile.js'
 import {
@@ -10,59 +12,29 @@ import {
   tituloTarjeta,
 } from '../../styles/clases.js'
 
+const MapaDireccion = lazy(() => import('./MapaDireccion.jsx'))
+
+const camposContacto = [
+  { name: 'nombre', label: 'Nombre completo', placeholder: 'Ej: María José Pérez' },
+  { name: 'rut', label: 'RUT', placeholder: '12.345.678-5' },
+  { name: 'telefono', label: 'Teléfono', type: 'tel', placeholder: '+56 9 1234 5678' },
+  { name: 'correo', label: 'Correo electrónico', type: 'email', placeholder: 'nombre@correo.com' },
+]
+
 export default function FormularioEnvio({ formulario, errores, carritoVacio, onCambio, onSubmit }) {
   const regiones = Object.keys(regionesChile)
   const comunasDisponibles = regionesChile[formulario.region] || []
+  const calle = direccionParaMapa(formulario.direccion)
 
   return (
     <section className={tarjetaCheckoutClara}>
       <h2 className={tituloTarjeta}>Datos de envío</h2>
 
       <form className={formularioCheckout} onSubmit={onSubmit} noValidate>
-        <CampoFormulario
-          id="nombre"
-          name="nombre"
-          label="Nombre completo"
-          value={formulario.nombre}
-          onChange={onCambio}
-          placeholder="Ej: María José Pérez"
-          error={errores.nombre}
-        />
-
-        <div className={filaCampos}>
-          <CampoFormulario
-            id="rut"
-            name="rut"
-            label="RUT"
-            value={formulario.rut}
-            onChange={onCambio}
-            placeholder="12.345.678-5"
-            error={errores.rut}
-          />
-
-          <CampoFormulario
-            id="telefono"
-            name="telefono"
-            label="Teléfono"
-            type="tel"
-            value={formulario.telefono}
-            onChange={onCambio}
-            placeholder="+56 9 1234 5678"
-            error={errores.telefono}
-          />
-        </div>
-
-        <CampoFormulario
-          id="correo"
-          name="correo"
-          label="Correo electrónico"
-          type="email"
-          value={formulario.correo}
-          onChange={onCambio}
-          placeholder="nombre@correo.com"
-          error={errores.correo}
-        />
-
+        {camposContacto.map(({ name, ...campo }) => (
+          <CampoFormulario key={name} id={name} name={name} {...campo}
+            value={formulario[name]} onChange={onCambio} error={errores[name]} />
+        ))}
         <CampoFormulario
           id="direccion"
           name="direccion"
@@ -71,6 +43,14 @@ export default function FormularioEnvio({ formulario, errores, carritoVacio, onC
           onChange={onCambio}
           placeholder="Calle, número, depto."
           error={errores.direccion}
+        />
+        <CampoFormulario
+          id="referencias"
+          name="referencias"
+          label="Departamento, condominio u otras referencias (opcional)"
+          value={formulario.referencias}
+          onChange={onCambio}
+          placeholder="Ej.: Departamento 402, torre B, portón azul"
         />
 
         <div className={filaCampos}>
@@ -105,6 +85,12 @@ export default function FormularioEnvio({ formulario, errores, carritoVacio, onC
           </CampoFormulario>
         </div>
 
+        {calle.length >= 5 && formulario.comuna && (
+          <Suspense fallback={<p>Cargando mapa…</p>}>
+            <MapaDireccion key={JSON.stringify([calle, formulario.comuna, formulario.region])}
+              direccion={calle} comuna={formulario.comuna} region={formulario.region} />
+          </Suspense>
+        )}
         <button type="submit" className={botonPrincipal} disabled={carritoVacio}>
           Continuar
         </button>

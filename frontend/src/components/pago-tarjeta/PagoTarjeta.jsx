@@ -28,6 +28,15 @@ import {
 } from '../../styles/clases.js'
 
 const PEDIDO_KEY = 'sv_ultimo_pedido'
+const ENVIO_KEY = 'sv_datos_envio_pendientes'
+
+function leerDatosEnvio() {
+  try {
+    return JSON.parse(localStorage.getItem(ENVIO_KEY) || 'null')
+  } catch {
+    return null
+  }
+}
 
 const formInicial = {
   nombreTitular: '',
@@ -37,11 +46,13 @@ const formInicial = {
 }
 
 function crearPedido(confirmacion, carrito, total) {
+  const envio = leerDatosEnvio()
   return {
     ...confirmacion,
     fecha: new Date().toLocaleString('es-CL'),
     items: carrito,
     total,
+    ...(envio && { envio }),
   }
 }
 
@@ -92,7 +103,12 @@ export default function PagoTarjeta() {
       setVerificando(false)
     }
 
+    if (token) {
+      const envio = leerDatosEnvio()
+      if (envio) pedido = { ...pedido, envio }
+    }
     localStorage.setItem(PEDIDO_KEY, JSON.stringify(pedido))
+    localStorage.removeItem(ENVIO_KEY)
     vaciarCarrito()
     finalizarConfirmacion()
     navigate('/resumen')
