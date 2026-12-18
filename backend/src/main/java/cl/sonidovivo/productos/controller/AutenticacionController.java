@@ -1,5 +1,8 @@
 package cl.sonidovivo.productos.controller;
 
+import java.security.Principal;
+import org.springframework.web.bind.annotation.GetMapping;
+import cl.sonidovivo.productos.dto.DatosCuentaResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 import org.springframework.http.HttpStatus;
@@ -25,6 +28,11 @@ public class AutenticacionController {
 
 	public AutenticacionController(AutenticacionService autenticacionService) {
 		this.autenticacionService = autenticacionService;
+	}
+
+	@GetMapping("/cuenta")
+	public DatosCuentaResponse cuenta(Principal principal) {
+		return autenticacionService.datosCuenta(principal.getName());
 	}
 
 	@PostMapping("/login")

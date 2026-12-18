@@ -164,10 +164,18 @@ class AutenticacionControllerTest {
 				.content(cuerpo("ana.registro@correo.cl", "clave1234")))
 				.andExpect(status().isOk())
 				.andReturn().getResponse().getContentAsString();
-		Claims claims = jwtServicio.leer(json.replaceAll(".*\"token\":\"([^\"]+)\".*", "$1"));
+		String token = json.replaceAll(".*\"token\":\"([^\"]+)\".*", "$1");
+		Claims claims = jwtServicio.leer(token);
 
 		assertEquals("cliente", claims.get("perfil", String.class));
 		assertEquals("Ana Pérez", claims.get("nombre", String.class));
+		mockMvc.perform(get("/api/v1/auth/cuenta")).andExpect(status().isUnauthorized());
+		mockMvc.perform(get("/api/v1/auth/cuenta").header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.rut").value("123456785"))
+				.andExpect(jsonPath("$.telefono").value("+56 9 1234 5678"))
+				.andExpect(jsonPath("$.correo").value("ana.registro@correo.cl"))
+				.andExpect(jsonPath("$.clave").doesNotExist());
 	}
 
 	@Test

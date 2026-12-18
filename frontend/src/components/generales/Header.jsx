@@ -1,4 +1,4 @@
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, NavLink, useMatch, useNavigate } from 'react-router-dom'
 import { categorias } from '../../data/categorias.js'
 import { useSesion } from '../../hooks/useSesion.js'
 import Logo from '../../images/logo.png'
@@ -10,7 +10,7 @@ const menuDesplegable =
   'absolute top-full z-[1000] hidden min-w-[200px] rounded-[10px] bg-header py-2.5 shadow-[0_8px_20px_rgb(0_0_0/25%)] group-hover:block group-focus-within:block mobile:min-w-[180px]'
 
 const enlaceNav =
-  'm-0 rounded-sv px-[1%] py-[3%] text-[24px] font-medium text-inherit no-underline hover:border-x-2 hover:border-t-2 hover:border-button tablet:text-[clamp(18px,2.6vw,22px)] mobile:px-1 mobile:py-1.5 mobile:text-[clamp(16px,4vw,20px)] mini:text-[15px]'
+  'm-0 rounded-sv px-[1%] py-[3%] text-[24px] font-medium text-inherit no-underline hover:border-x-2 hover:border-t-2 hover:border-button aria-[current]:border-x-2 aria-[current]:border-t-2 aria-[current]:border-button tablet:text-[clamp(18px,2.6vw,22px)] mobile:px-1 mobile:py-1.5 mobile:text-[clamp(16px,4vw,20px)] mini:text-[15px]'
 
 const enlaceIcono = 'block p-5 tablet:p-3 mobile:p-2 mini:p-1.5'
 const icono = 'block size-10 fill-paper tablet:size-[34px] mobile:size-[30px] mini:size-[26px]'
@@ -18,6 +18,8 @@ const icono = 'block size-10 fill-paper tablet:size-[34px] mobile:size-[30px] mi
 export const Header = () => {
   const { usuario, activa, cerrar } = useSesion()
   const navigate = useNavigate()
+  const catalogo = useMatch('/productos/*')
+  const ficha = useMatch('/producto/:id')
 
   function cerrarSesion() {
     cerrar()
@@ -35,9 +37,9 @@ export const Header = () => {
 
         <section className="min-w-0 mobile:order-3 mobile:flex-[1_0_100%]">
           <nav className="flex items-center gap-[30px] tablet:gap-[clamp(12px,3vw,24px)] mobile:justify-center mobile:gap-[clamp(12px,5vw,28px)] mini:gap-2">
-            <Link to="/" className={enlaceNav}>Home</Link>
+            <NavLink to="/" end className={enlaceNav}>Home</NavLink>
             <div className="group relative">
-              <Link to="/productos" className={enlaceNav}>Productos</Link>
+              <Link to="/productos" className={enlaceNav} aria-current={catalogo || ficha ? 'location' : undefined}>Productos</Link>
               <div className={menuDesplegable}>
                 {categorias.map((categoria) => (
                   <Link key={categoria.slug} to={`/productos/${categoria.slug}`} className={enlaceMenu}>
@@ -47,7 +49,7 @@ export const Header = () => {
               </div>
             </div>
 
-            <Link to="/contacto" className={enlaceNav}>Contacto</Link>
+            <NavLink to="/contacto" end className={enlaceNav}>Contacto</NavLink>
           </nav>
         </section>
 

@@ -3,7 +3,7 @@ import { formatearPrecioCLP } from '../../utils/carrito.js'
 import { fotoDeProducto } from '../../data/fotosProductos.js'
 import FotoProducto from '../producto/FotoProducto.jsx'
 
-export default function CarritoItem({ item, onCantidad, onEliminar }) {
+export default function CarritoItem({ item, stock, onCantidad, onEliminar }) {
   // Texto mientras se edita el campo de cantidad (null = mostrar la cantidad real).
   // Así se puede borrar el número para escribir otro sin que salte a 1.
   const [borrador, setBorrador] = useState(null)
@@ -30,12 +30,14 @@ export default function CarritoItem({ item, onCantidad, onEliminar }) {
       <div>
         <h2>{item.nombre}</h2>
         <p className="m-0 text-[#555]">{formatearPrecioCLP(item.precio)} c/u</p>
+        {stock != null && <p className="m-0 text-sm">Stock disponible: {stock}</p>}
       </div>
 
       <div className="flex items-center gap-2 mobile:col-start-2" aria-label={`Cantidad de ${item.nombre}`}>
         <button
           type="button"
           className="grid size-[34px] cursor-pointer place-items-center rounded-sv border-0 bg-button text-[20px] text-paper"
+          disabled={stock == null || item.cantidad <= 1}
           aria-label={`Reducir cantidad de ${item.nombre}`}
           onClick={() => onCantidad(item.id, item.cantidad - 1)}
         >
@@ -47,12 +49,15 @@ export default function CarritoItem({ item, onCantidad, onEliminar }) {
           aria-label={`Cantidad de ${item.nombre}`}
           value={borrador ?? item.cantidad}
           min="1"
+          max={stock}
+          disabled={stock == null}
           onChange={handleCantidad}
           onBlur={() => setBorrador(null)}
         />
         <button
           type="button"
           className="grid size-[34px] cursor-pointer place-items-center rounded-sv border-0 bg-button text-[20px] text-paper"
+          disabled={stock == null || item.cantidad >= stock}
           aria-label={`Aumentar cantidad de ${item.nombre}`}
           onClick={() => onCantidad(item.id, item.cantidad + 1)}
         >

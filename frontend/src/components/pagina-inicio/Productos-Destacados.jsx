@@ -1,9 +1,10 @@
-import { agregarAlCarrito, formatearPrecioCLP } from '../../utils/carrito.js'
+import { formatearPrecioCLP } from '../../utils/carrito.js'
 import { Link } from 'react-router-dom'
-import { useRef, useState } from 'react'
+import { useRef } from 'react'
 import FotoProducto from '../producto/FotoProducto.jsx'
 import { useProductos } from '../../hooks/useProductos.jsx'
-import { botonCarrito, tituloSeccion } from '../../styles/clases.js'
+import BotonAgregarProducto from '../producto/BotonAgregarProducto.jsx'
+import { tituloSeccion } from '../../styles/clases.js'
 
 const flecha ='flex-none cursor-pointer border-none bg-transparent text-[50px] text-ink mobile:px-1 mobile:py-0 mobile:text-[36px]'
 const tarjeta =
@@ -11,18 +12,8 @@ const tarjeta =
 
 export const ProductosDestacados = () => {
     const productListRef = useRef(null)
-    const [agregados, setAgregados] = useState({})
     const { productos, estado } = useProductos()
-    // El carrusel muestra solo los productos que el administrador marcó como destacados.
     const destacados = productos.filter((producto) => producto.destacado)
-
-    const agregarProducto = (producto) => {
-        agregarAlCarrito(producto)
-        setAgregados((anterior) => ({ ...anterior, [producto.id]: true }))
-        setTimeout(() => {
-            setAgregados((anterior) => ({ ...anterior, [producto.id]: false }))
-        }, 1000)
-    }
 
     const desplazarCarrusel = (direccion) => {
         const productList = productListRef.current
@@ -50,7 +41,6 @@ export const ProductosDestacados = () => {
         })
     }
 
-    // Sin destacados (o mientras carga) no se muestra la sección; si falla la carga, sí, para avisarlo.
     if (estado === 'LOADING' || (estado === 'SUCCESS' && destacados.length === 0)) {
         return null
     }
@@ -79,14 +69,7 @@ export const ProductosDestacados = () => {
                                 <h3>{producto.nombre}</h3>
                                 <p>{formatearPrecioCLP(producto.precio)}</p>
                             </Link>
-                            <button
-                                className={botonCarrito}
-                                type="button"
-                                disabled={!producto.disponible}
-                                onClick={() => agregarProducto(producto)}
-                            >
-                                {!producto.disponible ? 'Agotado' : agregados[producto.id] ? '¡Agregado! ✓' : 'Añadir al carrito'}
-                            </button>
+                            <BotonAgregarProducto producto={producto} />
                         </article>
                     ))}
                 </div>

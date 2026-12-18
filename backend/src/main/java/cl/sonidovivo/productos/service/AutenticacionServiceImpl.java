@@ -3,6 +3,7 @@ package cl.sonidovivo.productos.service;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import cl.sonidovivo.productos.dto.DatosCuentaResponse;
 import cl.sonidovivo.productos.dto.LoginRequest;
 import cl.sonidovivo.productos.dto.LoginResponse;
 import cl.sonidovivo.productos.dto.RegistroRequest;
@@ -29,6 +30,12 @@ public class AutenticacionServiceImpl implements AutenticacionService {
 		this.passwordEncoder = passwordEncoder;
 		this.jwtServicio = jwtServicio;
 		this.usuarioService = usuarioService;
+	}
+
+	@Override
+	public DatosCuentaResponse datosCuenta(String correo) {
+		Usuario usuario = usuarioRepository.findByCorreo(correo).orElseThrow(CredencialesInvalidasException::new);
+		return new DatosCuentaResponse(usuario.getNombre(), usuario.getRut(), usuario.getTelefono(), usuario.getCorreo());
 	}
 
 	@Override

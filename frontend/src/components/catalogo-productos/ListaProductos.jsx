@@ -1,6 +1,6 @@
 import TarjetaProducto from './TarjetaProducto.jsx'
 
-export default function ListaProductos({ productos, estado, agregados, onAgregar }) {
+export default function ListaProductos({ productos, estado }) {
   if (estado === 'LOADING') {
     return <p role="status">Cargando productos...</p>
   }
@@ -23,8 +23,6 @@ export default function ListaProductos({ productos, estado, agregados, onAgregar
         <TarjetaProducto
           key={producto.id}
           producto={producto}
-          agregado={Boolean(agregados[producto.id])}
-          onAgregar={onAgregar}
         />
       ))}
     </section>

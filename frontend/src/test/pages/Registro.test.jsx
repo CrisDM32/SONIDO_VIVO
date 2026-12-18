@@ -80,7 +80,7 @@ test("un registro válido se envía al backend y lleva al inicio de sesión con 
   await user.click(screen.getByRole("button", { name: "Crear cuenta" }));
 
   await waitFor(() => expect(window.location.pathname).toBe("/iniciar-sesion"));
-  expect(screen.getByRole("status").textContent).toContain("Cuenta creada correctamente");
+  expect((await screen.findByRole("status")).textContent).toContain("Cuenta creada correctamente");
   const [url, opciones] = fetchMock.mock.calls[0];
   expect(url).toMatch(/\/auth\/registro$/);
   expect(JSON.parse(opciones.body)).toEqual({

@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom'
 import FotoProducto from '../producto/FotoProducto.jsx'
 import { formatearPrecioCLP } from '../../utils/carrito.js'
-import { botonCarrito } from '../../styles/clases.js'
+import BotonAgregarProducto from '../producto/BotonAgregarProducto.jsx'
 
-export default function TarjetaProducto({ producto, agregado, onAgregar }) {
+export default function TarjetaProducto({ producto }) {
   return (
     <article className="rounded-[10px] bg-button p-[30px] text-center text-paper no-underline transition-transform duration-300 ease-[ease] [overflow-wrap:anywhere] hover:scale-105 tablet:p-[22px] mobile:px-3 mobile:py-4 mini:p-5">
       <Link className="block text-inherit no-underline" to={`/producto/${producto.id}`}>
@@ -20,14 +20,7 @@ export default function TarjetaProducto({ producto, agregado, onAgregar }) {
       <p>
         {producto.disponible ? 'En stock' : 'Agotado'}
       </p>
-      <button
-        type="button"
-        className={`${botonCarrito} max-w-full mobile:w-full mobile:px-2 mobile:py-2.5 mobile:text-[14px]`}
-        disabled={!producto.disponible}
-        onClick={() => onAgregar(producto)}
-      >
-        {!producto.disponible ? 'Agotado' : agregado ? '¡Agregado! ✓' : 'Agregar al carrito'}
-      </button>
+      <BotonAgregarProducto producto={producto} texto="Agregar al carrito" clase="max-w-full mobile:w-full mobile:px-2 mobile:py-2.5 mobile:text-[14px]" />
     </article>
   )
 }

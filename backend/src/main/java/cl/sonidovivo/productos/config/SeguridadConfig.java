@@ -38,11 +38,11 @@ public class SeguridadConfig {
 				.authorizeHttpRequests(auth -> auth
 						.requestMatchers(HttpMethod.GET, "/swagger-ui.html", "/swagger-ui/**",
 								"/v3/api-docs", "/v3/api-docs/**").permitAll()
-						.requestMatchers(HttpMethod.POST, "/api/v1/auth/login", "/api/v1/auth/registro").permitAll()
+						.requestMatchers(HttpMethod.POST, "/api/v1/auth/login", "/api/v1/auth/registro", "/api/v1/pedidos").permitAll()
 						.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 						.requestMatchers(HttpMethod.GET, "/api/v1/productos").permitAll()
 						.requestMatchers("/api/v1/admin/productos/**").hasAnyRole("ADMINISTRADOR", "VENDEDOR")
-						.requestMatchers("/api/v1/admin/usuarios/**").hasRole("ADMINISTRADOR")
+						.requestMatchers("/api/v1/admin/usuarios/**", "/api/v1/admin/pedidos/**").hasRole("ADMINISTRADOR")
 						.anyRequest().authenticated())
 				.exceptionHandling(ex -> ex
 						.authenticationEntryPoint((request, response, exception) -> {

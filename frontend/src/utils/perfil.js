@@ -26,7 +26,10 @@ function guardarJson(clave, valor) {
 }
 
 export function obtenerPerfil(correo) {
-  return { ...PERFIL_VACIO, ...leerJson(clavePerfil(correo), {}) }
+  const perfil = { ...PERFIL_VACIO, ...leerJson(clavePerfil(correo), {}) }
+  // Estos perfiles guardaban el nombre de la localidad en lugar de la comuna.
+  const comunasAnteriores = { 'Puerto Aysén': 'Aysén', "Villa O'Higgins": "O'Higgins", 'Puerto Natales': 'Natales' }
+  return { ...perfil, comuna: comunasAnteriores[perfil.comuna] ?? perfil.comuna }
 }
 
 export function guardarPerfil(correo, perfil) {

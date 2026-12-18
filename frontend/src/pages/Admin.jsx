@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import AdminProductos from '../components/admin/AdminProductos.jsx'
+import AdminPedidos from '../components/admin/AdminPedidos.jsx'
 import AdminUsuarios from '../components/admin/AdminUsuarios.jsx'
+import AdminVentas from '../components/admin/AdminVentas.jsx'
 import { useSesion } from '../hooks/useSesion.js'
 import { contenedorAncho, tituloPagina } from '../styles/clases.js'
 
@@ -15,7 +17,6 @@ export default function Admin() {
 
   const esAdministrador = usuario.perfil === 'administrador'
 
-  // Si el backend dice 401 (token vencido o usuario eliminado) se cierra la sesión; el resto se muestra como mensaje.
   function manejarError(error) {
     if (error.status === 401) cerrar()
     return error.message
@@ -33,13 +34,21 @@ export default function Admin() {
           <button type="button" role="tab" aria-selected={vista === 'usuarios'} className={pestana(vista === 'usuarios')} onClick={() => setVista('usuarios')}>
             Usuarios
           </button>
+          <button type="button" role="tab" aria-selected={vista === 'pedidos'} className={pestana(vista === 'pedidos')} onClick={() => setVista('pedidos')}>
+            Pedidos
+          </button>
+          <button type="button" role="tab" aria-selected={vista === 'ventas'} className={pestana(vista === 'ventas')} onClick={() => setVista('ventas')}>
+            Ventas
+          </button>
         </div>
       )}
 
       {vista === 'productos' || !esAdministrador ? (
         <AdminProductos onError={manejarError} />
       ) : (
-        <AdminUsuarios onError={manejarError} />
+        vista === 'pedidos' ? <AdminPedidos onError={manejarError} />
+          : vista === 'ventas' ? <AdminVentas onError={manejarError} />
+            : <AdminUsuarios onError={manejarError} />
       )}
     </main>
   )

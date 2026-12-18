@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import CarritoItem from './Item.jsx'
 
-export default function Lista({ carrito, onCantidad, onEliminar }) {
+export default function Lista({ carrito, stocks, onCantidad, onEliminar }) {
   return (
     <section className="grid gap-3.5" aria-label="Productos en el carrito">
       {carrito.length === 0 ? (
@@ -13,6 +13,7 @@ export default function Lista({ carrito, onCantidad, onEliminar }) {
           <CarritoItem
             key={item.id}
             item={item}
+            stock={stocks?.get(item.id)}
             onCantidad={onCantidad}
             onEliminar={onEliminar}
           />

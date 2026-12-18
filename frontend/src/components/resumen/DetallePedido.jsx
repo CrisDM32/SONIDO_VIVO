@@ -39,6 +39,7 @@ export default function DetallePedido({ pedido }) {
   return (
     <section className={`mb-6 ${tarjetaClara} p-7 text-ink mobile:px-4 mobile:py-5`} aria-label="Detalle del pedido">
       <DatosPedido numero={pedido.numero} fecha={pedido.fecha} />
+      {pedido.estado && <p>Estado del pedido: <strong>{pedido.estado}</strong></p>}
       <ProductosPedido items={pedido.items} />
       <TotalPedido total={pedido.total} />
     </section>
