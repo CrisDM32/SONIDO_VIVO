@@ -1,0 +1,66 @@
+npm i
+npm run dev
+npm run test
+
+
+
+git branch
+git switch
+git pull
+git add.
+git commit -m "commit"
+git push
+git status
+git config --global user.name "Tu Nombre"
+git config --global user.email "tu@email.com"
+git remote add origin "URL"
+git merge "nombre-rama"
+
+usuario: admin@sonidovivo.cl
+pass: f70b2dfd49a46fa2df4386446bf58d35af4564a3f86a8675369502b618de1782
+
+usuario: cristian@test.cl
+pass: mia
+
+usuario: luciano@test.cl
+pass: admin1234
+
+Despliegue!
+
+BACKEND 
+
+cd ~
+sudo systemctl start docker
+ls -l sonidovivo.yaml sonidovivo.env
+sudo docker compose --env-file sonidovivo.env -f sonidovivo.yaml config --images
+
+Comprueba que aparecen PostgreSQL y cristiandm32/sonidovivo-backend con la etiqueta que publicaste (por ejemplo, v1). Descarga las imágenes y arranca los contenedores:
+
+sudo docker compose --env-file sonidovivo.env -f sonidovivo.yaml pull && sudo docker compose --env-file sonidovivo.env -f sonidovivo.yaml up -d
+sudo docker compose --env-file sonidovivo.env -f sonidovivo.yaml ps
+curl --max-time 10 -i http://10.0.143.131:8080/api/v1/productos
+
+sudo docker compose --env-file sonidovivo.env -f sonidovivo.yaml logs --tail=60 backend
+
+FRONTEND
+
+cd ~
+sudo systemctl start docker
+ls -l sonidovivo.yaml sonidovivo.env
+sudo docker compose --env-file sonidovivo.env -f sonidovivo.yaml config --images
+
+Comprueba que aparece cristiandm32/sonidovivo-frontend con la etiqueta publicada. Ejecuta:
+
+sudo docker compose --env-file sonidovivo.env -f sonidovivo.yaml pull && sudo docker compose --env-file sonidovivo.env -f sonidovivo.yaml up -d
+sudo docker compose --env-file sonidovivo.env -f sonidovivo.yaml ps
+curl --max-time 10 -I http://127.0.0.1/
+curl --max-time 10 -i http://127.0.0.1/api/v1/productos
+
+
+/swagger-ui/index.html
+
+
+EJECUTAR PRUEBAS EN EL FRONTEND
+
+sudo docker run --rm cristiandm32/sonidovivo-frontend:pruebas-vitest-v1 npm test -- --reporter=verbose --maxWorkers=1
+
