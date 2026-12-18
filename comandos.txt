@@ -53,5 +53,10 @@ curl --max-time 10 -I http://127.0.0.1/
 curl --max-time 10 -i http://127.0.0.1/api/v1/productos
 
 
-http://98.92.114.226
-http://98.92.114.226/swagger-ui/index.html
+/swagger-ui/index.html
+
+
+EJECUTAR PRUEBAS EN EL FRONTEND
+
+sudo docker run --rm cristiandm32/sonidovivo-frontend:pruebas-vitest-v1 npm test -- --reporter=verbose --maxWorkers=1
+
